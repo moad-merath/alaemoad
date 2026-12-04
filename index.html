@@ -113,17 +113,19 @@ textarea.fld{resize:vertical;min-height:84px;border:2px dashed var(--sage);borde
 .thanks .en{font-size:clamp(21px,5.4vw,25px);line-height:1.2}
 
 /* ---------- what opens after the reply ---------- */
-#info{width:min(100%,980px);margin:0 auto;padding:0 16px 20px;display:grid;grid-template-columns:minmax(0,1fr)}
+#info{width:min(100%,792px);margin:0 auto;padding:0 16px 20px;display:grid;grid-template-columns:minmax(0,1fr)}
 .idx{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;overflow-x:auto;margin:22px -16px 16px;padding:8px 16px;background:var(--paper);border-bottom:1.5px solid var(--sage);scrollbar-width:none}
 .idx::-webkit-scrollbar{display:none}
+.idx::before,.idx::after{content:"";margin:auto}
 .idx a,.idx button{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:1.5px solid var(--sage);border-radius:999px;color:var(--ink);text-decoration:none;background:var(--lift);font:inherit;font-size:20px;line-height:1.2;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
 .idx a .en,.idx button .en{font-size:19px}
 .idx a:hover,.idx a:focus-visible,.idx button:hover,.idx button:focus-visible{border-color:var(--ink);outline:none}
 .idx a.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .idx button{border-style:dashed;color:var(--brick)}
 .secs{min-width:0}
-@media(min-width:900px){
-  #info{grid-template-columns:200px minmax(0,1fr);column-gap:30px;align-items:start;padding-top:26px}
+@media(min-width:1260px){
+  #info{width:1252px;grid-template-columns:200px minmax(0,760px) 200px;column-gap:30px;align-items:start;padding-top:26px}
+  .idx::before,.idx::after{display:none}
   .idx{top:18px;flex-direction:column;align-items:stretch;overflow:visible;margin:0;padding:0;padding-inline-end:16px;background:none;border-bottom:0;border-inline-end:1.5px solid var(--sage)}
   .idx a,.idx button{border-radius:2px;border-color:transparent;background:none;justify-content:flex-start}
   .idx a.on{background:var(--ink);color:var(--paper)}
@@ -136,8 +138,7 @@ textarea.fld{resize:vertical;min-height:84px;border:2px dashed var(--sage);borde
 :is(#info,#rabat)[data-lang=fr] :is(.body.en:not(.fr),h3>.en:not(.fr),.idx a>.en:not(.fr),.fine>.en:not(.fr),.cal .btn>.en:not(.fr),.tag>.en:not(.fr),.soon li>.en:not(.fr),.cap>.en:not(.fr)){display:none}
 :is(#info,#rabat)[data-lang=ar] [data-setlang=ar],:is(#info,#rabat)[data-lang=en] [data-setlang=en],:is(#info,#rabat)[data-lang=fr] [data-setlang=fr]{display:none}
 /* the section about Rabat, open before any reply */
-#rabat{width:min(100%,980px);margin:0 auto;padding:30px 16px 0;scroll-margin-top:8px}
-@media(min-width:900px){#rabat{padding-inline-start:246px}}
+#rabat{width:min(100%,792px);margin:0 auto;padding:30px 16px 0;scroll-margin-top:8px}
 .langs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .langs button{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:1.5px dashed var(--sage);border-radius:999px;background:var(--paper);color:var(--brick);font:inherit;font-size:20px;line-height:1.2;cursor:pointer;transition:border-color .2s}
 .langs button .en{font-size:19px}
