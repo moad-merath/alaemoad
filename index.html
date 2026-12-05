@@ -335,12 +335,15 @@ body{position:relative}
 .choice.side .ar{font-size:30px;line-height:1.25}.choice.side .en{font-size:22px;line-height:1.05}
 .choice.side label:has(input:checked){background:var(--lift);color:var(--ink);box-shadow:inset 0 0 0 3px var(--pop)}
 
-/* the two plants that grow together after the guest has said whose guest they are */
-.step.twine{padding-top:4px;cursor:pointer;animation-duration:.25s}
-.twine svg{display:block;margin:0 auto;width:min(100%,270px);height:auto;aspect-ratio:240/272;overflow:visible}
-.twine svg>g{transform-origin:120px 264px;animation:sway 2.8s ease-in-out .2s infinite alternate}
-@keyframes sway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
-@media (prefers-reduced-motion:reduce){.twine svg>g{animation:none}}
+/* the two plants: drawn over the reply, in the arch's own coordinates */
+#pair{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+#pair .hd .st,#pair .hd .kn,#pair .now .st,#pair .now .kn{animation:none;opacity:1;transform:none;stroke-dashoffset:0}
+#pair .rt{transition:opacity .3s ease-out}
+#pair .tw{transition:transform .75s cubic-bezier(.45,0,.15,1)}
+.choice.side.grown svg .head{visibility:hidden}
+.step[data-step=g]{animation-name:fadein}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#pair .rt,#pair .tw{transition:none}}
 </style>
 <script>(function(){var l='';try{l=(JSON.parse(localStorage.getItem('alaemoad.rsvp')||'{}')||{}).ll||''}catch(e){}
 if(l!=='fr'&&l!=='en'){l='';var a=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];
@@ -420,12 +423,7 @@ document.documentElement.setAttribute('data-latin',l)})()</script>
           <p class="err" id="eg" role="alert"></p>
           <div class="row">
             <button class="btn" type="button" data-back="1"><span class="ar">رجوع</span><span class="en t" lang="en">Back</span><span class="en fr" lang="fr">Retour</span></button>
-            <button class="btn primary" type="submit"><span class="ar">التالي</span><span class="en t" lang="en">Next</span><span class="en fr" lang="fr">Suivant</span></button>
           </div>
-        </div>
-
-        <div class="step twine" data-step="tw" hidden>
-          <svg id="twine" viewBox="0 0 240 272" aria-hidden="true"></svg>
         </div>
 
         <div class="step" data-step="2" hidden>
@@ -713,10 +711,7 @@ document.documentElement.setAttribute('data-latin',l)})()</script>
     back(g,[[2,H-2],[W*.25,H-2],[W*.5,H-2],[W*.75,H-2],[W-2,H-2]].reduce(function(a,p,i,arr){if(i){var q=arr[i-1];for(var k=1;k<=10;k++)a.push([q[0]+(p[0]-q[0])*k/10,p[1]])}else a.push(p);return a},[]),INK,.1,.5,2.6)}
   // the flower at the head of the reply arch
   function sprig(){var g=fresh($('sprig'));
-    back(g,[[46,56],[46,49],[46,42],[46,35]],INK,.05,.2);
-    satin(g,46,50,Math.PI+.5,26,6,INK,INK2,.2,.35);satin(g,46,50,-.5,26,6,INK,INK2,.4,.35);
-    if(SIDE)flower(g,46,24,15,.7);else for(var k=0;k<5;k++)satin(g,46,24,-Math.PI/2+k*2*Math.PI/5,15,6,POP,POP2,.7+k*.13,.2);
-    if(!SIDE)knot(g,46,24,3.6,INK,1.45);knot(g,12,30,2.6,BRICK,1.55);knot(g,80,30,2.6,BRICK,1.6)}
+    satin(g,46,50,Math.PI+.5,26,6,INK,INK2,.2,.35);satin(g,46,50,-.5,26,6,INK,INK2,.4,.35);knot(g,12,30,2.6,BRICK,.9);knot(g,80,30,2.6,BRICK,.95)}
   // three knots joined by thread: where the guest is in the reply (right to left)
   var progAt=-1;
   function progress(idx){var g=fresh($('prog')),xs=[155,110,65,20];
@@ -836,9 +831,9 @@ document.documentElement.setAttribute('data-latin',l)})()</script>
   function post(data){return fetch(HOOK,{method:'POST',mode:'no-cors',body:new URLSearchParams(data)})}
   function show(s,focus){cur=s;clearTimeout(timer);
     steps.forEach(function(e){e.hidden=e.getAttribute('data-step')!==s});
-    progress({'1':0,'wait':0,'g':1,'tw':1,'2':2,'3':3,'sending':3,'done':4}[s]);
+    progress({'1':0,'wait':0,'g':1,'2':2,'3':3,'sending':3,'done':4}[s]);
     if(focus!==false&&(s==='1'||s==='2')){var t=f.querySelector('.step:not([hidden]) .fld');if(t)setTimeout(function(){try{t.focus({preventScroll:true})}catch(e){}},60)}
-    drawArch()}
+    drawArch();pairAt(s)}
   function val(id){return ($(id).value||'').replace(/\s+/g,' ').trim()}
   function attending(){var r=f.querySelector('input[name=attending]:checked');return r?r.value:''}
   function syncParty(){var a=attending();$('yesOnly').hidden=a!=='yes';$('anyAnswer').hidden=!a;$('withOnly').hidden=count<2;$('n').textContent=count;drawArch()}
@@ -898,46 +893,77 @@ document.documentElement.setAttribute('data-latin',l)})()</script>
   f.addEventListener('submit',function(ev){ev.preventDefault();if(cur==='1')stepOne();else if(cur==='g')stepSide();else if(cur==='2')stepTwo();else if(cur==='3')send()});
   // whose guest: the answer changes the flower everywhere on the page, at once, and is kept for the next visit
   function applySide(v){if(v!=='alae'&&v!=='moad')return;SIDE=v;document.documentElement.setAttribute('data-side',v);save({g:v});
-    sprig();bands();gateArch();[].forEach.call(document.querySelectorAll('.sec.in'),function(c){bud(c);emblem(c.querySelector('.emblem'))});
+    bands();gateArch();[].forEach.call(document.querySelectorAll('.sec.in'),function(c){bud(c);emblem(c.querySelector('.emblem'))});
     [].forEach.call(document.querySelectorAll('.seam'),function(s){if(s.firstChild&&s.firstChild.childNodes.length)seam(s)})}
-  // The two plants. Each starts where its name stood. The one the guest chose rises first; the other comes across to it and winds
-  // round it, the two stems passing over and under each other four times, and both flower side by side at the top.
-  function twine(v){
-    var q=function(n){return f.querySelector('input[name=side][value='+n+']').parentNode.getBoundingClientRect().left},alaeLeft=q('alae')<q('moad'),
-        still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-    show('tw',false);
-    var g=fresh($('twine')),cx=120,T=1.35,S0=.2,o=v==='alae'?'moad':'alae',
-        P={alae:{b:alaeLeft?58:182,col:BRICK,l1:BRICK,l2:POP2},moad:{b:alaeLeft?182:58,col:INK,l1:INK,l2:SAGE}},
-        C=P[v],O=P[o],at=function(u){return S0+(1-S0)*u},cut=[0,at(1/8),at(3/8),at(5/8),1],k,i;
-    C.own=C.b<cx?-1:1;O.own=-C.own;C.A=7;O.A=15;C.t=.05;O.t=.4;C.name=v;O.name=o;
-    // a point of a stem: it leans in from its foot to the middle, then swings from side to side four times, and ends on its own side
-    function pt(p,s){var y=262-212*s,x,u;
-      if(s<S0){u=s/S0;x=p.b+(cx-p.b)*u*u*(3-2*u)}
-      else{u=(s-S0)/(1-S0);var e=Math.max(0,(u-.8)/.2);x=cx-p.own*p.A*Math.sin(u*4*Math.PI)*(1-.25*u)+p.own*19*e*e*(3-2*e)}
-      return [x,y]}
-    function piece(p,k){var a=cut[k],b=cut[k+1],n=Math.max(4,Math.round((b-a)*56)),pts=[];
-      for(var j=0;j<=n;j++)pts.push(pt(p,a+(b-a)*j/n));back(g,pts,p.col,p.t+T*a,T*(b-a),3.1)}
-    // each stretch holds one crossing; which stem lies on top changes from one crossing to the next
-    for(k=0;k<4;k++){if(k%2){piece(O,k);piece(C,k)}else{piece(C,k);piece(O,k)}}
-    [C,O].forEach(function(p){
-      knot(g,p.b,263,3.6,p.col,p.t);
-      // a leaf on the way in, and one at each swing, on the outer side of the swing
-      var c=pt(p,.09),big=p===O,ws=[1/8,3/8,5/8,7/8];
-      satin(g,c[0],c[1],p.b<cx?Math.PI+.8:-.8,13,4.4,p.l1,p.l2,p.t+T*.09+.05,.2);
-      for(i=0;i<4;i++){var s=at(ws[i]),small=i===3;c=pt(p,s);var out=(c[0]<cx?-1:1);
-        satin(g,c[0],c[1],out>0?-.55:Math.PI+.55,(big?15:11.5)*(small?.7:1),(big?5:4)*(small?.8:1),p.l1,p.l2,p.t+T*s+.04,.2);
-        if(p.name==='alae'&&!small)knot(g,c[0]-out*5,c[1]-9,2.1,POP,p.t+T*s+.22)}
-      var top=pt(p,1),keep=SIDE;SIDE=p.name;flower(g,top[0],top[1]-3,p===C?17.5:16,p.t+T-.05);SIDE=keep});
-    // the whole drawing is played at a quicker pace: every stitch keeps its order, and comes sooner
-    var K=.56;[].forEach.call(g.querySelectorAll('.st,.kn'),function(e){e.style.animationDelay=(parseFloat(e.style.animationDelay)*K).toFixed(3)+'s'});
-    timer=setTimeout(function(){if(cur==='tw')show('2')},still?700:((O.t+T+1.15)*K+.5)*1000)}
-  $('twine').parentNode.addEventListener('click',function(){if(cur==='tw')show('2')});
+  // ---- the two plants ----
+  var AIN=f.parentNode,OV=el('svg',{id:'pair','aria-hidden':'true'}),PR={mode:'',v:'',raf:0,go:0},SIDES=f.querySelector('.choice.side'),
+      STILL=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,TH=78,S0=.5,TG=1.05;
+  AIN.appendChild(OV);
+  // where the flower of a name's box is, measured from the corner of the arch
+  function boxFlower(n){var s=f.querySelector('.choice.side svg[data-side='+n+']'),lab=s.parentNode,x=0,y=0,e=lab;
+    while(e&&e!==AIN){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}
+    var a=lab.getBoundingClientRect(),b=s.getBoundingClientRect();
+    return {x:x+(b.left-a.left)+b.width*.5,y:y+(b.top-a.top)+b.height*25/60,k:b.width/60,top:y,h:lab.offsetHeight}}
+  function clearPair(){cancelAnimationFrame(PR.raf);clearTimeout(PR.go);OV.innerHTML='';SIDES.classList.remove('grown');PR.mode=''}
+  function setHead(p,s){var c=PR.pt(p,s);p.hd.setAttribute('transform','translate('+c[0].toFixed(1)+' '+c[1].toFixed(1)+') scale('+(p.k*(1-.24*s)).toFixed(3)+')')}
+  function settle(){cancelAnimationFrame(PR.raf);clearTimeout(PR.go);if(!PR.C)return;OV.firstChild.setAttribute('class','now');setHead(PR.C,1);setHead(PR.O,1)}
+  // The pair is drawn round its own foot (0,0): the winding rises from there, the two stems passing over and under each other four
+  // times, to the two flowers side by side. With the boxes on screen (B), each stem first leans across from the place of its flower.
+  // The plant of the name tapped sets off first; the other follows and winds wider.
+  function draw(v,B){
+    cancelAnimationFrame(PR.raf);clearTimeout(PR.go);
+    var g=fresh(OV),gR=el('g',{'class':'rt'}),gT=el('g',{'class':'tw'});g.appendChild(gR);g.appendChild(gT);
+    var aOwn=B?(B.alae.x<B.cx?-1:1):(getComputedStyle(SIDES).direction==='rtl'?1:-1),
+        P={alae:{col:BRICK,l1:BRICK,l2:POP2,name:'alae',own:aOwn},moad:{col:INK,l1:INK,l2:SAGE,name:'moad',own:-aOwn}},C=P[v],O=P[v==='alae'?'moad':'alae'],
+        at=function(u){return S0+(1-S0)*u},cut=[S0,at(1/8),at(3/8),at(5/8),1],k,i;
+    C.A=5.5;O.A=10.5;C.t=0;O.t=.14;
+    [C,O].forEach(function(p){p.k=B?B[p.name].k:1.1;if(B){p.fx=B[p.name].x-B.cx;p.fy=B[p.name].y-B.yB}});
+    function pt(p,s){var u,e;
+      if(s<S0){u=s/S0;var a=1-u,inw=-p.own,x1=p.fx+inw*24,y1=p.fy-13,x2=-inw*24,y2=14;
+        return [a*a*a*p.fx+3*a*a*u*x1+3*a*u*u*x2,a*a*a*p.fy+3*a*a*u*y1+3*a*u*u*y2]}
+      u=(s-S0)/(1-S0);e=Math.max(0,(u-.8)/.2);return [-p.own*p.A*Math.sin(u*4*Math.PI)*(1-.25*u)+p.own*13.5*e*e*(3-2*e),-TH*u]}
+    function piece(to,p,a,b,n){var pts=[];for(var j=0;j<=n;j++)pts.push(pt(p,a+(b-a)*j/n));back(to,pts,p.col,p.t+TG*a,TG*(b-a),2.6)}
+    if(B){piece(gR,C,0,S0,26);piece(gR,O,0,S0,26)}
+    for(k=0;k<4;k++){var n=k===3?9:6;if(k%2){piece(gT,O,cut[k],cut[k+1],n);piece(gT,C,cut[k],cut[k+1],n)}else{piece(gT,C,cut[k],cut[k+1],n);piece(gT,O,cut[k],cut[k+1],n)}}
+    [C,O].forEach(function(p){var big=p===O,c,ws=[1/8,3/8,5/8];
+      // a leaf where the flower stood, and one at each swing of the winding, on its outer side
+      if(B)satin(gR,p.fx,p.fy+2,p.own>0?-.9:Math.PI+.9,12,4,p.l1,p.l2,p.t+.05,.18);
+      for(i=0;i<3;i++){var s=at(ws[i]);c=pt(p,s);var out=c[0]<0?-1:1;
+        satin(gT,c[0],c[1],out>0?-.55:Math.PI+.55,big?10.5:8.5,big?3.8:3.2,p.l1,p.l2,p.t+TG*s+.04,.16);
+        if(p.name==='alae')knot(gT,c[0]-out*3.6,c[1]-6.5,1.6,POP,p.t+TG*s+.18)}});
+    [O,C].forEach(function(p){p.hd=el('g',{'class':'hd'});gT.appendChild(p.hd);var keep=SIDE;SIDE=p.name;flower(p.hd,0,0,17,0);SIDE=keep});
+    PR.v=v;PR.C=C;PR.O=O;PR.pt=pt;PR.gR=gR;PR.gT=gT}
+  // the head of the arch: the foot of the pair stands between the two leaves there
+  function place(){var a=AIN.getBoundingClientRect(),b=$('sprig').getBoundingClientRect();
+    PR.gT.style.transform='translate('+(b.left-a.left+b.width/2).toFixed(1)+'px,'+(b.top-a.top+b.height*54/58).toFixed(1)+'px) scale(.7)'}
+  // a tap on a name
+  function grow(v){
+    var A=boxFlower('alae'),M=boxFlower('moad'),B={alae:A,moad:M,cx:(A.x+M.x)/2,yB:A.top+A.h*.1+TH},tr='translate('+B.cx.toFixed(1)+'px,'+B.yB.toFixed(1)+'px) scale(1)';
+    draw(v,B);PR.gR.style.transform=tr;PR.gT.style.transform=tr;PR.mode='grown';
+    setHead(PR.C,0);setHead(PR.O,0);SIDES.classList.add('grown');
+    var on=function(){if(cur==='g'&&PR.mode==='grown')show('2')};
+    if(STILL){settle();PR.go=setTimeout(on,600);return}
+    var start=0;PR.raf=requestAnimationFrame(function step(now){if(!start)start=now;var busy=false;
+      [PR.C,PR.O].forEach(function(p){var s=Math.max(0,Math.min(1,((now-start)/1000-p.t)/TG));if(s<1)busy=true;setHead(p,s)});
+      if(busy)PR.raf=requestAnimationFrame(step);else PR.go=setTimeout(on,160)})}
+  // the next question has come: the stems to the boxes fade, and the pair goes up
+  function rise(){if(PR.mode!=='grown')return;settle();PR.gR.style.opacity=0;place();PR.mode='top'}
+  // a guest who said it on an earlier visit finds the pair already standing at the head of the arch
+  function standing(v){draw(v,null);PR.gT.style.transition='none';settle();place();PR.mode='top'}
+  // called by show(): which state the plants are in at each step of the reply
+  function pairAt(s){if(!PR)return;
+    if(s==='g')clearPair();
+    else if(s==='1'||s==='wait'){if(PR.mode==='grown')clearPair()}
+    else rise()}
+  function refit(){if(PR.mode==='top')place()}
+  window.addEventListener('resize',refit);if(window.ResizeObserver)new ResizeObserver(refit).observe(AIN);
+  if(SIDE)standing(SIDE);
   function stepSide(){var r=f.querySelector('input[name=side]:checked');
     if(!r){err('eg','نرجو اختيار أحد الاسمين','Please choose one of the two','Veuillez choisir l’un des deux');return}
-    err('eg');twine(r.value)}
-  [].forEach.call(f.querySelectorAll('input[name=side]'),function(r){r.addEventListener('change',function(){err('eg');applySide(r.value)})});
+    err('eg');grow(r.value)}
+  [].forEach.call(f.querySelectorAll('input[name=side]'),function(r){r.addEventListener('click',function(){if(cur!=='g')return;err('eg');if(SIDE!==r.value)applySide(r.value);grow(r.value)})});
   [].forEach.call(f.querySelectorAll('.choice.side svg'),function(s){var keep=SIDE;SIDE=s.getAttribute('data-side');
-    var g=fresh(s);satin(g,30,52,Math.PI+.62,15,4.2,INK,INK2,.15,.25);satin(g,30,52,-.62,15,4.2,INK,INK2,.3,.25);back(g,[[30,56],[30,50],[30,44],[30,38]],INK,.05,.2);flower(g,30,25,17,.45);SIDE=keep});
+    var g=fresh(s);satin(g,30,52,Math.PI+.62,15,4.2,INK,INK2,.15,.25);satin(g,30,52,-.62,15,4.2,INK,INK2,.3,.25);back(g,[[30,56],[30,50],[30,44],[30,38]],INK,.05,.2);var h=el('g',{'class':'head'});g.appendChild(h);flower(h,30,25,17,.45);SIDE=keep});
   if(SIDE){var _r=f.querySelector('input[name=side][value='+SIDE+']');if(_r)_r.checked=true;document.documentElement.setAttribute('data-side',SIDE)}
 
   // each section rises and its emblem is stitched the first time it scrolls into view; the index follows the reader
