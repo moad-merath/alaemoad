@@ -109,15 +109,26 @@ body[data-tab=invites] .side,body[data-tab=invites] #legend{display:none}
 .rv{display:flex;gap:14px;align-items:flex-start}
 .roomwrap{flex:1;min-width:0;overflow-x:auto}
 .room{position:relative;aspect-ratio:4/3;background:var(--lift);border:2px solid var(--ink);border-radius:2px;outline:1.5px dashed var(--sage);outline-offset:-9px;container-type:inline-size;overflow:hidden}
-.room.arr{background-image:linear-gradient(rgba(143,176,138,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(143,176,138,.35) 1px,transparent 1px);background-size:5% 6.667%}
+.room.arr{background-image:linear-gradient(rgba(143,176,138,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(143,176,138,.3) 1px,transparent 1px)}
 .mark{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;text-align:center;background:var(--paper);border:1.5px dashed var(--brick);border-radius:2px;color:var(--brick);font:400 15px/1.1 var(--disp);font-size:2.3cqw;-webkit-text-stroke:.022em currentColor;padding:2px;overflow:hidden}
-.rt{position:absolute;transform:translate(-50%,-50%);width:9.5%;aspect-ratio:1}
-.disc{position:absolute;inset:13%;border-radius:50%;background:var(--paper);border:2px solid var(--ink);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer;overflow:hidden;font:400 9px/1 var(--ui);font-size:.85cqw;transition:background .2s,color .2s}
+.rt{position:absolute;transform:translate(-50%,-50%);width:var(--bw,9.5%);aspect-ratio:1}
+.rt::before{content:"";position:absolute;inset:var(--ring,-11%);border-radius:50%;border:1.5px dashed var(--sage);pointer-events:none;display:none}
+.arr .rt::before{display:block}
+.rt.bad::before{display:block;border-color:var(--pop);background:rgba(226,58,31,.16)}
+.names .rt::before{display:none!important}
+.room .rt.bad .disc{border-color:var(--pop);background:var(--pop);color:#fff}
+.rt.bad .ncard{border-color:var(--pop);background:#F7D9D0}
+.rt.snap{transition:left .25s,top .25s}
+.scale{position:absolute;left:2%;bottom:2.2%;border:1.5px solid var(--ink);border-top:0;height:.9cqw;min-height:6px;font-size:10px;font-size:1.05cqw;line-height:1;text-align:center;display:flex;align-items:flex-end;justify-content:center;padding-bottom:1px;pointer-events:none}
+.warnpill{border:1.5px solid var(--pop);background:#F7D9D0;color:var(--pop);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
+.stepper{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.stepper b{min-width:2ch;text-align:center;font-size:16px}
+.disc{position:absolute;inset:13%;border-radius:50%;background:var(--paper);border:2px solid var(--ink);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;cursor:pointer;overflow:hidden;font:400 9px/1 var(--ui);font-size:calc(.85cqw*var(--k,1));transition:background .2s,color .2s}
 .disc b{font:400 2.5em/1 var(--disp);-webkit-text-stroke:.022em currentColor;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rt.full .disc{background:var(--ink);color:var(--paper)}
 .rt.pick .disc,.rt.pick .ncard{border-color:var(--pop);box-shadow:0 0 0 4px rgba(226,58,31,.22)}
 .rt.has .disc,.rt.over .disc,.rt.has .ncard,.rt.over .ncard{box-shadow:0 0 0 4px var(--sage)}
-.seat{position:absolute;width:24%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font:600 7px/1 var(--ui);font-size:.76cqw;color:#fff;border:1.5px dashed var(--sage);background:var(--lift);overflow:hidden;user-select:none;-webkit-user-select:none}
+.seat{position:absolute;width:24%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font:600 7px/1 var(--ui);font-size:calc(.76cqw*var(--k,1));color:#fff;border:1.5px dashed var(--sage);background:var(--lift);overflow:hidden;user-select:none;-webkit-user-select:none}
 .seat.occ{border:1.5px solid var(--lift);cursor:grab}
 .seat.sel{box-shadow:0 0 0 3px var(--pop);z-index:2}
 .seat.dim,.nr.dim{opacity:.15}
@@ -251,8 +262,13 @@ body[data-tab=invites] .side,body[data-tab=invites] #legend{display:none}
         <button class="btn sm" data-act="names" id="nmb">Afficher les noms</button>
         <button class="btn sm sq" data-act="zout" aria-label="Réduire">−</button><button class="btn sm sq" data-act="zin" aria-label="Agrandir">+</button>
         <button class="btn sm" data-act="arrange" id="arrb">Disposer la salle</button>
-        <details class="menu"><summary class="btn sm">Ajouter</summary><div class="pop" style="inset-inline:0 auto">
-          <button data-act="addtable">Une table</button><button data-act="addmark">Un repère (scène, buffet, porte…)</button></div></details>
+        <span class="stepper">Tables <button class="btn sm sq" data-act="deltable" aria-label="Retirer une table">−</button><b class="tcount"></b><button class="btn sm sq" data-act="addtable" aria-label="Ajouter une table">+</button></span>
+        <details class="menu"><summary class="btn sm">Salle</summary><div class="pop" style="inset-inline:0 auto;min-width:280px">
+          <button data-act="autoarr">Répartir les tables automatiquement</button>
+          <button data-act="renum">Renuméroter selon la disposition</button>
+          <button data-act="roomdlg">Dimensions de la salle et des tables…</button>
+          <button data-act="addmark">Ajouter un repère (scène, buffet, porte…)</button></div></details>
+        <span class="warnpill" id="rwarn" hidden></span>
         <span class="hint" id="rhint"></span>
       </div>
       <h1 class="ptitle d">Plan de table · Moad &amp; Alae · samedi 9 janvier 2027</h1>
@@ -260,7 +276,7 @@ body[data-tab=invites] .side,body[data-tab=invites] #legend{display:none}
     </section>
 
     <section class="view" id="v-tables">
-      <div class="tools"><button class="btn sm" data-act="addtable">Ajouter une table</button><span class="hint">Touchez des noms pour les sélectionner, puis touchez une table. Sur ordinateur, on peut aussi les faire glisser.</span></div>
+      <div class="tools"><span class="stepper">Tables <button class="btn sm sq" data-act="deltable" aria-label="Retirer une table">−</button><b class="tcount"></b><button class="btn sm sq" data-act="addtable" aria-label="Ajouter une table">+</button></span><span class="hint">Touchez des noms pour les sélectionner, puis touchez une table. Sur ordinateur, on peut aussi les faire glisser.</span></div>
       <div id="grid"></div>
     </section>
 
@@ -295,19 +311,69 @@ const NOG='#A7A89B';
 
 /* ---------- data ---------- */
 function blank(){
-  const xs=[12,31,50,69,88],ys=[31,49,67,85],tables=[];
-  for(let i=0;i<19;i++)tables.push({id:'t'+(i+1),name:'Table '+(i+1),cap:10,x:xs[i%5],y:ys[Math.floor(i/5)]});
-  return {v:1,updated:0,guests:[],tables,marks:[
+  const st={v:1,updated:0,room:{w:24,h:18,d:1.8,gap:1.5},guests:[],tables:[],marks:[
     {id:'m1',label:'Scène · les mariés',x:50,y:10,w:34,h:11},
     {id:'m2',label:'Orchestre',x:15,y:10,w:18,h:9},
-    {id:'m3',label:'Entrée',x:88,y:95.5,w:14,h:5}]};
+    {id:'m3',label:'Entrée',x:88,y:96,w:14,h:5}]};
+  for(let i=0;i<19;i++)st.tables.push({id:'t'+uid(),name:'',cap:10,x:50,y:50});
+  arrange(st);return st;
+}
+
+/* ---------- floor geometry, in metres ---------- */
+const CHAIR=.9;
+const geo=st=>{const R=st.room;return {W:R.w,H:R.h,D:R.d,B:R.d+CHAIR,G:R.gap}};
+const hitMark=(st,x,y,r)=>{const {W,H}=geo(st);return st.marks.some(m=>{const dx=Math.max(Math.abs(x-m.x/100*W)-m.w/100*W/2,0),dy=Math.max(Math.abs(y-m.y/100*H)-m.h/100*H/2,0);return dx*dx+dy*dy<r*r-1e-6})};
+function conflicts(){
+  const {W,H,D,B,G}=geo(S),bad=new Set(),P=S.tables.map(t=>[t.x/100*W,t.y/100*H]);
+  S.tables.forEach((t,i)=>{const [x,y]=P[i];
+    if(x-B/2<-.02||x+B/2>W+.02||y-B/2<-.02||y+B/2>H+.02||hitMark(S,x,y,B/2))bad.add(t.id);
+    for(let j=i+1;j<P.length;j++)if(Math.hypot(x-P[j][0],y-P[j][1])-D<G-.01){bad.add(t.id);bad.add(S.tables[j].id)}});
+  return bad;
+}
+function freeAt(x,y,skip,need){
+  const {W,H,B}=geo(S);
+  if(x-B/2<0||x+B/2>W||y-B/2<0||y+B/2>H||hitMark(S,x,y,B/2))return false;
+  return !S.tables.some(t=>t.id!==skip&&Math.hypot(x-t.x/100*W,y-t.y/100*H)<need-.001);
+}
+function findFree(x0,y0,skip,need){
+  const {W,H}=geo(S);
+  for(let r=0;r<=Math.max(W,H);r+=.2){const n=r?Math.max(8,Math.ceil(2*Math.PI*r/.2)):1;
+    for(let k=0;k<n;k++){const a=2*Math.PI*k/n,x=x0+r*Math.cos(a),y=y0+r*Math.sin(a);if(freeAt(x,y,skip,need))return [x,y]}}
+  return null;
+}
+function arrange(st){
+  const {W,H,D,B,G}=geo(st),n=st.tables.length;if(!n)return true;
+  const m=B/2+.4,pad=B/2+.3,tops=[m],bots=[H-m];let best=null;
+  st.marks.forEach(k=>{const top=(k.y-k.h/2)/100*H,bot=(k.y+k.h/2)/100*H;if(bot<H/2)tops.push(bot+pad);if(top>H/2)bots.push(top-pad)});
+  tops.forEach(y0=>bots.forEach(y1=>{if(y1<y0)return;
+    for(let c=1;c<=n;c++)for(let r=Math.ceil(n/c);r<=n;r++){
+      const dx=c>1?(W-2*m)/(c-1):0,dy=r>1?(y1-y0)/(r-1):0,sp=Math.min(c>1?dx:1e9,r>1?dy:1e9);
+      if(best&&sp<=best.sp)break;
+      const rows=[];
+      for(let i=0;i<r;i++){const row=[];for(let j=0;j<c;j++){const x=c>1?m+j*dx:W/2,y=r>1?y0+i*dy:(y0+y1)/2;if(!hitMark(st,x,y,pad))row.push([x,y])}
+        if(row.length*2>=c)rows.push(row)}
+      if(rows.reduce((a,x)=>a+x.length,0)>=n){best={sp,rows,dx};break}
+    }}));
+  if(!best)return false;
+  let left=n;const pts=[];
+  best.rows.forEach(row=>{if(left<=0)return;const k=Math.min(left,row.length);let use=row.slice(0,k);
+    if(k<row.length){const sh=(row.length-k)*best.dx/2,moved=use.map(p=>[p[0]+sh,p[1]]);if(moved.every(p=>!hitMark(st,p[0],p[1],pad)&&p[0]+B/2<=W))use=moved}
+    pts.push(...use);left-=k});
+  st.tables.forEach((t,i)=>{t.x=Math.round(pts[i][0]/W*1000)/10;t.y=Math.round(pts[i][1]/H*1000)/10});
+  return best.sp-D>=G-.01;
+}
+function renumberByPlace(){
+  const {H,B}=geo(S),tol=B/2/H*100,list=S.tables.slice().sort((a,b)=>a.y-b.y),rows=[];
+  list.forEach(t=>{const r=rows[rows.length-1];if(r&&t.y-r[0].y<tol)r.push(t);else rows.push([t])});
+  S.tables=[].concat(...rows.map(r=>r.sort((a,b)=>a.x-b.x)));
 }
 function norm(d){
   if(d&&Array.isArray(d.p))d=unpack(d);
   if(!d||!Array.isArray(d.guests)||!Array.isArray(d.tables))return null;
   d.marks=Array.isArray(d.marks)?d.marks:[];d.updated=d.updated||0;
+  const R=d.room||{};d.room={w:clamp(+R.w||24,6,90),h:clamp(+R.h||18,6,90),d:clamp(+R.d||1.8,1,3),gap:clamp(+R.gap||1.5,.5,3)};
   const ids={};
-  d.tables.forEach(t=>{if(!t.id)t.id='t'+uid();t.name=String(t.name||'Table');t.cap=clamp(parseInt(t.cap,10)||10,1,40);if(typeof t.x!=='number'){t.x=50;t.y=50}ids[t.id]=1});
+  d.tables.forEach(t=>{if(!t.id)t.id='t'+uid();t.name=/^table\s*\d*$/i.test(String(t.name||'').trim())?'':String(t.name||'').trim();t.cap=clamp(parseInt(t.cap,10)||10,1,40);if(typeof t.x!=='number'){t.x=50;t.y=50}ids[t.id]=1});
   d.marks.forEach(m=>{if(!m.id)m.id='m'+uid()});
   d.guests.forEach(g=>{if(!g.id)g.id=uid();g.name=String(g.name||'');g.group=String(g.group||'').trim();if(!ids[g.table])g.table=null});
   return d;
@@ -316,12 +382,12 @@ function pack(S){
   const gs=[],gi={},ti={};
   S.guests.forEach(g=>{if(g.group&&!(g.group in gi)){gi[g.group]=gs.length;gs.push(g.group)}});
   S.tables.forEach((t,i)=>ti[t.id]=i);
-  return {v:2,u:S.updated,g:gs,t:S.tables.map(t=>[t.name,t.cap,t.x,t.y]),m:S.marks.map(m=>[m.label,m.x,m.y,m.w,m.h]),
+  return {v:2,u:S.updated,r:[S.room.w,S.room.h,S.room.d,S.room.gap],g:gs,t:S.tables.map(t=>[t.name,t.cap,t.x,t.y]),m:S.marks.map(m=>[m.label,m.x,m.y,m.w,m.h]),
     p:S.guests.map(g=>[g.name,g.group?gi[g.group]:-1,g.table?ti[g.table]:-1])};
 }
 function unpack(o){
   const tables=o.t.map((t,i)=>({id:'t'+(i+1),name:t[0],cap:t[1],x:t[2],y:t[3]}));
-  return {v:1,updated:o.u||0,tables,marks:(o.m||[]).map((m,i)=>({id:'m'+(i+1),label:m[0],x:m[1],y:m[2],w:m[3],h:m[4]})),
+  return {v:1,updated:o.u||0,room:o.r?{w:o.r[0],h:o.r[1],d:o.r[2],gap:o.r[3]}:null,tables,marks:(o.m||[]).map((m,i)=>({id:'m'+(i+1),label:m[0],x:m[1],y:m[2],w:m[3],h:m[4]})),
     guests:o.p.map(p=>({id:uid(),name:p[0],group:p[1]>=0?o.g[p[1]]:'',table:p[2]>=0?tables[p[2]].id:null}))};
 }
 const b64e=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -343,7 +409,8 @@ const colorOf=g=>{const k=gk(g);return k&&k in GI?PAL[GI[k]%PAL.length]:NOG};
 const match=g=>{const s=q.toLowerCase();return g.name.toLowerCase().includes(s)||g.group.toLowerCase().includes(s)};
 const faded=g=>(q&&!match(g))||(hl!==null&&gk(g)!==hl);
 const ini=n=>{const w=n.trim().split(/\s+/);return ((w[0]||'').charAt(0)+(w[1]||'').charAt(0)).toUpperCase()};
-const short=t=>t.name.replace(/^table\s*/i,'')||t.name;
+const tnum=t=>S.tables.indexOf(t)+1;
+const tname=t=>t.name?`${tnum(t)} · ${t.name}`:'Table '+tnum(t);
 const when=ts=>ts?new Date(ts).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}):'jamais';
 function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;$('#layer').append(d);setTimeout(()=>d.remove(),3400)}
 function groupList(){const seen={},out=[];S.guests.forEach(g=>{const k=gk(g);if(k&&!seen[k]){seen[k]=1;out.push({k,label:g.group.trim()})}});return out}
@@ -357,17 +424,17 @@ function moveGuests(ids,tid){
       g.table=tid||null;free--;S.guests.splice(S.guests.indexOf(g),1);S.guests.push(g)});
     sel.clear();
   });
-  if(skipped)toast(`${t.name} est complète : ${skipped} invité${s_(skipped)} non placé${s_(skipped)}.`);
+  if(skipped)toast(`${tname(t)} est complète : ${skipped} invité${s_(skipped)} non placé${s_(skipped)}.`);
 }
 
 /* ---------- render ---------- */
 function chip(g,o={}){
   const t=g.table?tableOf(g.table):null,k=g.name.trim().toLowerCase();
-  return `<div class="chip${sel.has(g.id)?' sel':''}${o.fade&&faded(g)?' dim':''}" draggable="true" data-g="${g.id}" title="${esc(g.group)}"><i style="background:${colorOf(g)}"></i><span dir="auto">${esc(g.name)}${o.dups&&o.dups[k]>1?` <b class="dup" title="Ce nom apparaît ${o.dups[k]} fois">×${o.dups[k]}</b>`:''}</span>${o.table&&t?`<small>${esc(t.name)}</small>`:''}<button class="icon" data-edit="${g.id}" aria-label="Modifier">⋯</button></div>`;
+  return `<div class="chip${sel.has(g.id)?' sel':''}${o.fade&&faded(g)?' dim':''}" draggable="true" data-g="${g.id}" title="${esc(g.group)}"><i style="background:${colorOf(g)}"></i><span dir="auto">${esc(g.name)}${o.dups&&o.dups[k]>1?` <b class="dup" title="Ce nom apparaît ${o.dups[k]} fois">×${o.dups[k]}</b>`:''}</span>${o.table&&t?`<small>${esc(tname(t))}</small>`:''}<button class="icon" data-edit="${g.id}" aria-label="Modifier">⋯</button></div>`;
 }
 function tcard(t){
   const a=at(t.id);
-  return `<section class="tcard${a.length>=t.cap?' full':''}${sel.size?' target':''}" data-drop="${t.id}"><header><h3 class="d" dir="auto">${esc(t.name)}</h3><span class="cnt">${a.length}/${t.cap}</span><button class="icon" data-tedit="${t.id}" aria-label="Modifier la table">✎</button>${pick===t.id&&document.body.dataset.tab==='salle'?'<button class="icon" data-act="unpick" aria-label="Fermer">✕</button>':''}</header><div class="seats">${a.map(g=>chip(g,{fade:1})).join('')||'<div class="empty">Personne pour l’instant.</div>'}</div></section>`;
+  return `<section class="tcard${a.length>=t.cap?' full':''}${sel.size?' target':''}" data-drop="${t.id}"><header><h3 class="d" dir="auto">${esc(tname(t))}</h3><span class="cnt">${a.length}/${t.cap}</span><button class="icon" data-tedit="${t.id}" aria-label="Modifier la table">✎</button>${pick===t.id&&document.body.dataset.tab==='salle'?'<button class="icon" data-act="unpick" aria-label="Fermer">✕</button>':''}</header><div class="seats">${a.map(g=>chip(g,{fade:1})).join('')||'<div class="empty">Personne pour l’instant.</div>'}</div></section>`;
 }
 function render(){
   const tab=document.body.dataset.tab,n=S.guests.length,un=S.guests.filter(g=>!g.table),seats=S.tables.reduce((a,t)=>a+t.cap,0);
@@ -403,23 +470,29 @@ function render(){
 
   /* selection bar */
   const bar=$('#bar');bar.classList.toggle('show',sel.size>0);
-  bar.innerHTML=sel.size?`<b>${sel.size} sélectionné${s_(sel.size)}</b><select id="mv" aria-label="Placer à une table"><option value="">Placer à…</option>${S.tables.map(t=>{const f=t.cap-at(t.id).length;return `<option value="${t.id}"${f<=0?' disabled':''}>${esc(t.name)} (${f} libre${s_(f)})</option>`}).join('')}</select>`+
+  bar.innerHTML=sel.size?`<b>${sel.size} sélectionné${s_(sel.size)}</b><select id="mv" aria-label="Placer à une table"><option value="">Placer à…</option>${S.tables.map(t=>{const f=t.cap-at(t.id).length;return `<option value="${t.id}"${f<=0?' disabled':''}>${esc(tname(t))} (${f} libre${s_(f)})</option>`}).join('')}</select>`+
     `<select id="sg" aria-label="Changer de groupe"><option value="">Groupe…</option>${groups.map(x=>`<option value="g:${esc(x.label)}">${esc(x.label)}</option>`).join('')}<option value="none">Sans groupe</option><option value="new">Nouveau groupe…</option></select>`+
     `<button data-act="unseatsel">Retirer de la table</button><button data-act="delsel">Supprimer</button><button class="x" data-act="clearsel" aria-label="Désélectionner">✕</button>`:'';
 }
 function renderRoom(){
-  const room=$('#room');room.className='room'+(arr?' arr':'')+(names?' names':'');room.style.width=(zoom*100)+'%';
+  const room=$('#room'),{W,H,B,G}=geo(S),bad=conflicts(),bw=B/W*100;
+  room.className='room'+(arr?' arr':'')+(names?' names':'');room.style.width=(zoom*100)+'%';room.style.aspectRatio=W+'/'+H;
+  room.style.setProperty('--bw',bw+'%');room.style.setProperty('--k',bw/9.5);room.style.setProperty('--ring',(-(G-CHAIR)/2/B*100)+'%');
+  room.style.backgroundSize=arr?`${100/W}% ${100/H}%`:'';
+  $$('.tcount').forEach(e=>e.textContent=S.tables.length);
+  const rw=$('#rwarn');rw.hidden=!bad.size;rw.textContent=bad.size?`${bad.size} table${s_(bad.size)} trop proche${s_(bad.size)}`:'';
   $('#arrb').classList.toggle('on',arr);$('#arrb').textContent=arr?'Terminer':'Disposer la salle';$('#nmb').classList.toggle('on',names);
-  $('#rhint').textContent=arr?'Faites glisser les tables et les repères. Touchez un repère pour le renommer.':sel.size?'Touchez une table pour y placer la sélection.':'Touchez une table pour l’ouvrir, un siège pour sélectionner l’invité.';
+  $('#rhint').textContent=arr?`Faites glisser tables et repères : un carreau = 1 m. Le rouge signale moins de ${String(G).replace('.',',')} m entre deux tables.`:sel.size?'Touchez une table pour y placer la sélection.':'Touchez une table pour l’ouvrir, un siège pour sélectionner l’invité.';
   room.innerHTML=S.marks.map(m=>`<div class="mark" data-m="${m.id}" dir="auto" style="left:${m.x}%;top:${m.y}%;width:${m.w}%;height:${m.h}%">${esc(m.label)}</div>`).join('')+
   S.tables.map(t=>{
     const a=at(t.id),c=a.length,n=Math.max(t.cap,c),has=q&&a.some(match),dr=arr?'':' draggable="true"';
-    const open=`<div class="rt${c>=t.cap?' full':''}${pick===t.id?' pick':''}${has?' has':''}" data-drop="${t.id}" style="left:${t.x}%;top:${t.y}%">`;
-    if(names)return open+`<div class="ncard"><h4><b dir="auto">${esc(t.name)}</b><span>${c}/${t.cap}</span></h4>${a.map(g=>`<div class="nr${sel.has(g.id)?' sel':''}${q&&match(g)?' hit':faded(g)?' dim':''}"${dr} data-g="${g.id}" title="${esc(g.name+(g.group?' · '+g.group:''))}"><i style="background:${colorOf(g)}"></i><span dir="auto">${esc(g.name)}</span></div>`).join('')}${c<t.cap?`<div class="nfree">${t.cap-c} libre${s_(t.cap-c)}</div>`:''}</div></div>`;
+    const open=`<div class="rt${c>=t.cap?' full':''}${pick===t.id?' pick':''}${has?' has':''}${bad.has(t.id)?' bad':''}" data-drop="${t.id}" style="left:${t.x}%;top:${t.y}%">`;
+    if(names)return open+`<div class="ncard"><h4><b dir="auto">${esc(tname(t))}</b><span>${c}/${t.cap}</span></h4>${a.map(g=>`<div class="nr${sel.has(g.id)?' sel':''}${q&&match(g)?' hit':faded(g)?' dim':''}"${dr} data-g="${g.id}" title="${esc(g.name+(g.group?' · '+g.group:''))}"><i style="background:${colorOf(g)}"></i><span dir="auto">${esc(g.name)}</span></div>`).join('')}${c<t.cap?`<div class="nfree">${t.cap-c} libre${s_(t.cap-c)}</div>`:''}</div></div>`;
     let seats='';
     for(let i=0;i<n;i++){const an=(-90+360*i/n)*Math.PI/180,pos=`left:${(50+50*Math.cos(an)).toFixed(1)}%;top:${(50+50*Math.sin(an)).toFixed(1)}%`,g=a[i];
       seats+=g?`<div class="seat occ${sel.has(g.id)?' sel':''}${q&&match(g)?' hit':faded(g)?' dim':''}"${dr} data-g="${g.id}" title="${esc(g.name+(g.group?' · '+g.group:''))}" style="${pos};background:${colorOf(g)}">${esc(ini(g.name))}</div>`:`<div class="seat" style="${pos}"></div>`}
-    return open+`<button class="disc" title="${esc(t.name)}"><b dir="auto">${esc(short(t))}</b><span>${c}/${t.cap}</span></button>${seats}</div>`}).join('');
+    return open+`<button class="disc" title="${esc(tname(t))}"><b>${tnum(t)}</b><span>${c}/${t.cap}</span></button>${seats}</div>`}).join('');
+  room.insertAdjacentHTML('beforeend',`<div class="scale" style="width:${5/W*100}%">5 m</div>`);
   const pt=pick&&tableOf(pick);if(!pt)pick=null;
   $('#insp').innerHTML=pt?tcard(pt):'';
 }
@@ -434,7 +507,7 @@ function renderGuests(groups){
     return (r||a.name.localeCompare(b.name,'fr'))*sort.d});
   const all=list.length&&list.every(g=>sel.has(g.id)),ar=k=>sort.k===k?(sort.d>0?' ↑':' ↓'):'';
   $('#gtable').innerHTML=S.guests.length?`<table class="gt"><thead><tr><th class="c"><input type="checkbox" id="allcb" aria-label="Tout sélectionner"${all?' checked':''}></th><th data-act="sort" data-k="name">Nom${ar('name')}</th><th data-act="sort" data-k="group">Groupe${ar('group')}</th><th data-act="sort" data-k="table">Table${ar('table')}</th><th class="e"></th></tr></thead><tbody>${
-    list.map(g=>{const t=g.table&&tableOf(g.table);return `<tr data-g="${g.id}"${sel.has(g.id)?' class="sel"':''}><td class="c"><input type="checkbox" tabindex="-1"${sel.has(g.id)?' checked':''} aria-label="Sélectionner"></td><td dir="auto">${esc(g.name)}</td><td>${g.group?`<span class="gp"><i style="background:${colorOf(g)}"></i><span dir="auto">${esc(g.group)}</span></span>`:'<span class="muted">—</span>'}</td><td>${t?esc(t.name):'<span class="muted">À placer</span>'}</td><td class="e"><button class="icon" data-edit="${g.id}" aria-label="Modifier">⋯</button></td></tr>`}).join('')
+    list.map(g=>{const t=g.table&&tableOf(g.table);return `<tr data-g="${g.id}"${sel.has(g.id)?' class="sel"':''}><td class="c"><input type="checkbox" tabindex="-1"${sel.has(g.id)?' checked':''} aria-label="Sélectionner"></td><td dir="auto">${esc(g.name)}</td><td>${g.group?`<span class="gp"><i style="background:${colorOf(g)}"></i><span dir="auto">${esc(g.group)}</span></span>`:'<span class="muted">—</span>'}</td><td>${t?esc(tname(t)):'<span class="muted">À placer</span>'}</td><td class="e"><button class="icon" data-edit="${g.id}" aria-label="Modifier">⋯</button></td></tr>`}).join('')
     ||'<tr><td colspan="5" class="muted">Aucun invité ne correspond.</td></tr>'}</tbody></table>`
     :'<div class="empty">Aucun invité pour l’instant. Utilisez « Ajouter », ou « Coller une liste » pour en entrer beaucoup d’un coup.</div>';
 }
@@ -448,7 +521,7 @@ function modal(html,ready){
   if(ready)ready(d);const f=d.querySelector('input,textarea,select,button');if(f)f.focus();return d;
 }
 const confirmDlg=(title,text,yes,fn)=>modal(`<h2 class="d">${esc(title)}</h2><p>${esc(text)}</p><div class="row end"><button class="btn sm quiet" data-close>Annuler</button><button class="btn sm primary" id="ok">${esc(yes)}</button></div>`,d=>{$('#ok',d).onclick=()=>{d.remove();fn()}});
-const tableOpts=cur=>S.tables.map(t=>{const f=t.cap-at(t.id).length;return `<option value="${t.id}"${cur===t.id?' selected':f<=0?' disabled':''}>${esc(t.name)} (${f} libre${s_(f)})</option>`}).join('');
+const tableOpts=cur=>S.tables.map(t=>{const f=t.cap-at(t.id).length;return `<option value="${t.id}"${cur===t.id?' selected':f<=0?' disabled':''}>${esc(tname(t))} (${f} libre${s_(f)})</option>`}).join('');
 function guestDlg(id){
   const g=id?S.guests.find(x=>x.id===id):{name:'',group:'',table:null};if(!g)return;
   modal(`<h2 class="d">${id?'Invité':'Ajouter un invité'}</h2><label>Nom<input id="gn" dir="auto" value="${esc(g.name)}" autocomplete="off"></label><label>Groupe<input id="gg" dir="auto" list="groups" value="${esc(g.group)}" autocomplete="off"></label><label>Table<select id="gt"><option value="">À placer</option>${tableOpts(g.table)}</select></label>`+
@@ -459,13 +532,33 @@ function guestDlg(id){
   });
 }
 function tableDlg(id){
-  const t=tableOf(id);if(!t)return;const a=at(id);
-  modal(`<h2 class="d">Table</h2><div class="row"><label style="flex:2">Nom<input id="tn" dir="auto" value="${esc(t.name)}"></label><label style="flex:1">Places<input id="tc" type="number" min="1" max="40" value="${t.cap}"></label></div>`+
+  const t=tableOf(id);if(!t)return;const a=at(id),n=S.tables.length;
+  modal(`<h2 class="d">Table ${tnum(t)}</h2><div class="row"><label style="flex:1">Numéro<input id="tk" type="number" min="1" max="${n}" value="${tnum(t)}"></label><label style="flex:1">Places<input id="tc" type="number" min="1" max="40" value="${t.cap}"></label></div>`+
+    `<label>Nom (facultatif)<input id="tn" dir="auto" value="${esc(t.name)}" placeholder="Table d’honneur, famille…"></label><p class="fine">Changer le numéro décale les autres tables : elles restent numérotées de 1 à ${n}, sans trou.</p>`+
     `<div>${a.map(g=>`<div class="chip" style="cursor:default"><i style="background:${colorOf(g)}"></i><span dir="auto">${esc(g.name)}</span><small>${esc(g.group)}</small><button class="icon" data-un="${g.id}" aria-label="Retirer de la table">✕</button></div>`).join('')||'<div class="empty">Personne à cette table pour l’instant.</div>'}</div>`+
     `<div class="row end"><button class="btn sm quiet del" id="del">Supprimer la table</button><button class="btn sm quiet" data-close>Annuler</button><button class="btn sm primary" id="ok">Enregistrer</button></div>`,d=>{
     $$('[data-un]',d).forEach(b=>b.onclick=()=>{change(()=>{S.guests.find(x=>x.id===b.dataset.un).table=null});d.remove();tableDlg(id)});
-    $('#ok',d).onclick=()=>{change(()=>{t.name=$('#tn',d).value.trim()||t.name;t.cap=clamp(parseInt($('#tc',d).value,10)||t.cap,1,40)});d.remove()};
-    $('#del',d).onclick=()=>{change(()=>{S.guests.forEach(g=>{if(g.table===id)g.table=null});S.tables=S.tables.filter(x=>x!==t)});d.remove();if(a.length)toast(`${a.length} invité${s_(a.length)} de retour dans la liste « À placer ».`)};
+    $('#ok',d).onclick=()=>{change(()=>{t.name=$('#tn',d).value.trim();t.cap=clamp(parseInt($('#tc',d).value,10)||t.cap,1,40);
+      const k=clamp(parseInt($('#tk',d).value,10)||tnum(t),1,n)-1;S.tables.splice(S.tables.indexOf(t),1);S.tables.splice(k,0,t)});d.remove()};
+    $('#del',d).onclick=()=>{d.remove();removeTable(t)};
+  });
+}
+function removeTable(t){
+  const a=at(t.id),num=tnum(t),last=num===S.tables.length;
+  change(()=>{S.guests.forEach(g=>{if(g.table===t.id)g.table=null});S.tables=S.tables.filter(x=>x!==t);if(pick===t.id)pick=null});
+  toast(`Table ${num} retirée.`+(last?'':' Les suivantes ont été renumérotées.')+(a.length?` ${a.length} invité${s_(a.length)} de retour dans « À placer ».`:''));
+}
+function addTable(){
+  const {W,H,D,B,G}=geo(S),p=findFree(W/2,H/2,null,D+G)||findFree(W/2,H/2,null,B+.25);
+  change(()=>{S.tables.push({id:'t'+uid(),name:'',cap:10,x:p?Math.round(p[0]/W*1000)/10:50,y:p?Math.round(p[1]/H*1000)/10:50})});
+  toast(p?`Table ${S.tables.length} ajoutée dans un espace libre.`:`Table ${S.tables.length} ajoutée, mais la salle est pleine : elle chevauche d’autres tables.`);
+}
+function roomDlg(){
+  const R=S.room,f=v=>String(v);
+  modal(`<h2 class="d">Dimensions</h2><p>Avec les vraies mesures, le plan est à l’échelle et l’alerte rouge devient fiable.</p><div class="row"><label style="flex:1">Largeur de la salle (m)<input id="rw" type="number" step="0.5" min="6" max="90" value="${f(R.w)}"></label><label style="flex:1">Profondeur (m)<input id="rh" type="number" step="0.5" min="6" max="90" value="${f(R.h)}"></label></div>`+
+    `<div class="row"><label style="flex:1">Diamètre d’une table (m)<input id="rd" type="number" step="0.1" min="1" max="3" value="${f(R.d)}"></label><label style="flex:1">Passage minimum entre tables (m)<input id="rg" type="number" step="0.1" min="0.5" max="3" value="${f(R.gap)}"></label></div>`+
+    `<p class="fine">Le passage se mesure de bord de table à bord de table. Comptez environ 1,5 m pour deux rangées de chaises dos à dos et le service.</p><div class="row end"><button class="btn sm quiet" data-close>Annuler</button><button class="btn sm primary" id="ok">Enregistrer</button></div>`,d=>{
+    $('#ok',d).onclick=()=>{change(()=>{S.room={w:clamp(+$('#rw',d).value||R.w,6,90),h:clamp(+$('#rh',d).value||R.h,6,90),d:clamp(+$('#rd',d).value||R.d,1,3),gap:clamp(+$('#rg',d).value||R.gap,.5,3)}});d.remove()};
   });
 }
 function markDlg(id){
@@ -518,7 +611,7 @@ function download(name,text,type){const a=document.createElement('a');a.href=URL
 const stamp=()=>{const d=new Date(),p=n=>('0'+n).slice(-2);return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}h${p(d.getMinutes())}`};
 function csv(){
   const cell=s=>'"'+String(s).replace(/"/g,'""')+'"';
-  const rows=[['Nom','Groupe','Table']].concat(S.guests.map(g=>{const t=g.table&&tableOf(g.table);return [g.name,g.group,t?t.name:'']}));
+  const rows=[['Nom','Groupe','Table']].concat(S.guests.map(g=>{const t=g.table&&tableOf(g.table);return [g.name,g.group,t?tname(t):'']}));
   download(`Plan de table ${stamp()}.csv`,'\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv');
 }
 function loadFile(f){
@@ -533,9 +626,9 @@ function loadFile(f){
 function printLists(){
   const un=S.guests.filter(g=>!g.table),idx=S.guests.filter(g=>g.table).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
   $('#print').innerHTML=`<h1>Plan de table · Moad &amp; Alae</h1><div>Samedi 9 janvier 2027 · Rabat · ${S.guests.length} invités · imprimé le ${esc(when(Date.now()))}</div><h2>Par table</h2><div class="pt">`+
-    S.tables.map(t=>{const a=at(t.id);return `<div class="ptb"><b dir="auto">${esc(t.name)} (${a.length}/${t.cap})</b><ol>${a.map(g=>`<li dir="auto">${esc(g.name)}</li>`).join('')}</ol></div>`}).join('')+
+    S.tables.map(t=>{const a=at(t.id);return `<div class="ptb"><b dir="auto">${esc(tname(t))} (${a.length}/${t.cap})</b><ol>${a.map(g=>`<li dir="auto">${esc(g.name)}</li>`).join('')}</ol></div>`}).join('')+
     (un.length?`<div class="ptb"><b>À placer (${un.length})</b><ol>${un.map(g=>`<li dir="auto">${esc(g.name)}</li>`).join('')}</ol></div>`:'')+
-    `</div><div class="idx"><h2 style="column-span:all">Index alphabétique</h2>${idx.map(g=>`<div><span dir="auto">${esc(g.name)}</span><b dir="auto">${esc(tableOf(g.table).name)}</b></div>`).join('')}</div>`;
+    `</div><div class="idx"><h2 style="column-span:all">Index alphabétique</h2>${idx.map(g=>`<div><span dir="auto">${esc(g.name)}</span><b dir="auto">${esc(tname(tableOf(g.table)))}</b></div>`).join('')}</div>`;
   window.print();
 }
 function printRoom(){
@@ -558,7 +651,11 @@ function act(a,el){
   else if(a==='paste')pasteDlg();
   else if(a==='newguest')guestDlg(null);
   else if(a==='tab'){document.body.dataset.tab=el.dataset.tab;arr=false;render()}
-  else if(a==='addtable')change(()=>{S.tables.push({id:'t'+uid(),name:'Table '+(S.tables.length+1),cap:10,x:50,y:50})});
+  else if(a==='addtable')addTable();
+  else if(a==='deltable'){const t=S.tables.slice().reverse().find(t=>!at(t.id).length);if(!t)return toast('Aucune table vide à retirer. Ouvrez une table pour la supprimer avec ses invités.');removeTable(t)}
+  else if(a==='autoarr'){let ok;change(()=>{ok=arrange(S)});toast(ok?'Tables réparties sur l’espace libre.':`La salle est trop petite pour garder ${String(S.room.gap).replace('.',',')} m entre toutes les tables.`)}
+  else if(a==='renum'){change(renumberByPlace);toast('Tables renumérotées de gauche à droite, rangée par rangée.')}
+  else if(a==='roomdlg')roomDlg();
   else if(a==='addmark'){change(()=>{S.marks.push({id:'m'+uid(),label:'Repère',x:50,y:50,w:16,h:8})});arr=true;render()}
   else if(a==='arrange'){arr=!arr;render()}
   else if(a==='names'){names=!names;if(names&&zoom<1.3)zoom=1.3;render()}
@@ -616,10 +713,13 @@ $('#room').addEventListener('pointerdown',function(e){
   if(!arr)return;const el=e.target.closest('.rt,.mark');if(!el)return;e.preventDefault();
   const r=this.getBoundingClientRect(),obj=el.classList.contains('rt')?tableOf(el.dataset.drop):S.marks.find(m=>m.id===el.dataset.m);
   const sx=e.clientX,sy=e.clientY,ox=obj.x,oy=obj.y;let moved=false;try{el.setPointerCapture(e.pointerId)}catch(x){}
-  const mv=ev=>{if(!moved&&Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)<5)return;if(!moved){moved=true;commit()}
-    obj.x=Math.round(clamp(ox+(ev.clientX-sx)/r.width*100,2,98)*10)/10;obj.y=Math.round(clamp(oy+(ev.clientY-sy)/r.height*100,3,97)*10)/10;el.style.left=obj.x+'%';el.style.top=obj.y+'%'};
+  const room=this;const mv=ev=>{if(!moved&&Math.abs(ev.clientX-sx)+Math.abs(ev.clientY-sy)<5)return;if(!moved){moved=true;commit()}
+    obj.x=Math.round(clamp(ox+(ev.clientX-sx)/r.width*100,2,98)*10)/10;obj.y=Math.round(clamp(oy+(ev.clientY-sy)/r.height*100,3,97)*10)/10;el.style.left=obj.x+'%';el.style.top=obj.y+'%';const bad=conflicts();$$('.rt',room).forEach(n=>n.classList.toggle('bad',bad.has(n.dataset.drop)))};
   const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
-    if(moved){S.updated=Date.now();save();justDragged=true;setTimeout(()=>justDragged=false,80)}};
+    if(moved){const {W,H,B}=geo(S);
+      if(el.classList.contains('rt')&&!freeAt(obj.x/100*W,obj.y/100*H,obj.id,B+.25)){const p=findFree(obj.x/100*W,obj.y/100*H,obj.id,B+.25);
+        if(p){obj.x=Math.round(p[0]/W*1000)/10;obj.y=Math.round(p[1]/H*1000)/10;el.classList.add('snap');el.style.left=obj.x+'%';el.style.top=obj.y+'%'}}
+      S.updated=Date.now();save();justDragged=true;setTimeout(()=>{justDragged=false;render()},280)}};
   el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 });
 
